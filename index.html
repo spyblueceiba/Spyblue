@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spyblue Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay">
+        <!-- Video Background: Need to create/download 'video/background.mp4' -->
+        <!-- Video Background Restored -->
+        <video autoplay muted loop id="login-video" poster="">
+            <source src="video/background.mp4" type="video/mp4">
+            <!-- Fallback -->
+            Your browser does not support HTML5 video.
+        </video>
+
+        <div class="login-content">
+            <div class="login-logo"><i class="fas fa-gem"></i> Spyblue</div>
+            <div class="login-subtitle">Panel de Administración</div>
+
+            <form id="login-form">
+                <div class="login-input-group">
+                    <input type="text" id="login-user" placeholder="Usuario" required autocomplete="off">
+                </div>
+                <div class="login-input-group">
+                    <input type="password" id="login-pass" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="btn-login">
+                    Ingresar <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <div id="login-error" class="login-error">
+                <i class="fas fa-exclamation-circle"></i> Usuario o contraseña incorrectos
+            </div>
+        </div>
+    </div>
+
+    <div class="container glass">
+        <!-- Sidebar -->
+        <nav class="sidebar glass">
+            <div class="logo">
+                <i class="fas fa-gem"></i> Spyblue
+            </div>
+            <ul class="nav-links">
+                <li><a id="nav-inicio" class="active"><i class="fas fa-home"></i> Inicio</a></li>
+                <li><a id="nav-modelos"><i class="fas fa-users"></i> Modelos</a></li>
+                <li><a id="nav-ganancias"><i class="fas fa-chart-line"></i> Ganancias</a></li>
+                <li><a id="nav-quincenas"><i class="fas fa-calendar-alt"></i> Quincenas</a></li>
+                <li><a id="nav-asistencia"><i class="fas fa-clipboard-check"></i> Asistencia</a></li>
+                <li><a id="nav-config"><i class="fas fa-cog"></i> Configuración</a></li>
+                <li style="display:none;"><a id="nav-usuarios"><i class="fas fa-user-shield"></i> Usuarios</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar"></div>
+                <div>
+                    <p style="font-weight: 600;">Admin</p>
+                    <p style="font-size: 0.8rem; opacity: 0.7;">Sede Principal</p>
+                </div>
+                <button id="btn-logout" class="glass"
+                    style="margin-left: auto; padding: 5px 10px; cursor: pointer; color: var(--danger); border: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- SECTION 1: INICIO -->
+            <section id="section-inicio" class="section active">
+                <header class="header">
+                    <h1>Resumen General</h1>
+                    <div class="glass" style="padding: 5px 15px;">
+                        <span style="opacity: 0.7; margin-right:10px;">Quincena:</span>
+                        <select id="home-quincena-selector" class="glass glass-input"
+                            style="padding:5px; width:auto; display:inline-block; border: none; background: rgba(255,255,255,0.1); color:white;">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </header>
+
+                <div class="card glass" style="margin-bottom: 20px; padding: 20px;">
+                    <h3>Distribución de Ganancias por Plataforma</h3>
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="earnings-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dynamic Stats Grid -->
+                <div id="home-stats-grid" class="grid-3">
+                    <!-- Default content for Manager (Single Sede) -->
+                    <div class="card glass">
+                        <h3>Ganancias Totales</h3>
+                        <div class="big-value" id="home-total-earnings">$0</div>
+                        <div class="trend-up"><i class="fas fa-check-circle"></i> Actualizado</div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Modelos Activas</h3>
+                        <div class="big-value" id="home-active-models">0</div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Plataforma Top</h3>
+                        <div class="big-value" id="home-top-platform" style="font-size: 1.5rem;">-</div>
+                        <div id="home-top-platform-val" style="opacity:0.7; font-size:0.9rem;">$0</div>
+                    </div>
+                </div>
+
+                <!-- Admin Sede Breakdown Container (Injected via JS) -->
+                <div id="admin-sede-breakdown" class="grid-3" style="display:none; margin-top: 20px;">
+                    <!-- Cards will be injected here: Sede 1, Sede 2, etc. -->
+                </div>
+
+                <div id="admin-analytics-dashboard" style="display:none; margin-top:20px; margin-bottom: 20px;">
+                    <div class="grid-2">
+                        <div class="card glass">
+                            <h3>Rendimiento por Sede (Comparativa)</h3>
+                            <div style="height: 250px; width: 100%;">
+                                <canvas id="sede-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card glass">
+                            <h3>Crecimiento Histórico (Global)</h3>
+                            <div style="height: 250px; width: 100%;">
+                                <canvas id="trend-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass" style="margin-top: 20px; padding: 20px;">
+                    <h2>🏆 Top 3 Modelos</h2>
+                    <div class="table-container">
+                        <table id="top-models-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Modelo</th>
+                                    <th>Turno</th>
+                                    <th>Total Generado</th>
+                                </tr>
+                            </thead>
+                            <tbody><!-- Populated by JS --></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: MODELOS -->
+            <section id="section-modelos" class="section">
+                <header class="header">
+                    <h1>Gestión de Modelos</h1>
+                </header>
+
+                <div class="grid-2">
+                    <!-- Create Form -->
+                    <div class="card glass">
+                        <h2>Agregar Nueva Modelo</h2>
+                        <form id="add-model-form" style="margin-top: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">Nombre Completo</label>
+                                <input type="text" id="model-name" class="glass glass-input" required
+                                    placeholder="Ej: Valentina Rose">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Turno</label>
+                                <select id="model-shift" class="glass glass-input">
+                                    <option value="Mañana">Mañana</option>
+                                    <option value="Tarde">Tarde</option>
+                                    <option value="Noche">Noche</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Plataformas y Usuarios</label>
+                                <div id="platform-inputs-container" class="grid-2" style="gap: 10px;">
+                                    <!-- Will be generated by JS or we can hardcode the structure but let's make it clean -->
+                                    <!-- Example Structure for one platform -->
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-stripchat" value="Stripchat"
+                                                class="platform-checkbox">
+                                            <label for="p-stripchat" style="cursor: pointer;">Stripchat</label>
+                                        </div>
+                                        <input type="text" id="u-stripchat"
+                                            class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Stripchat" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-chaturbate" value="Chaturbate"
+                                                class="platform-checkbox">
+                                            <label for="p-chaturbate" style="cursor: pointer;">Chaturbate</label>
+                                        </div>
+                                        <input type="text" id="u-chaturbate"
+                                            class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Chaturbate" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-cam4" value="Cam4" class="platform-checkbox">
+                                            <label for="p-cam4" style="cursor: pointer;">Cam4</label>
+                                        </div>
+                                        <input type="text" id="u-cam4" class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Cam4" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-camsoda" value="Camsoda"
+                                                class="platform-checkbox">
+                                            <label for="p-camsoda" style="cursor: pointer;">Camsoda</label>
+                                        </div>
+                                        <input type="text" id="u-camsoda" class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Camsoda" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-joystick" value="Joystick"
+                                                class="platform-checkbox">
+                                            <label for="p-joystick" style="cursor: pointer;">Joystick</label>
+                                        </div>
+                                        <input type="text" id="u-joystick" class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Joystick" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-bonga" value="Bonga" class="platform-checkbox">
+                                            <label for="p-bonga" style="cursor: pointer;">Bonga</label>
+                                        </div>
+                                        <input type="text" id="u-bonga" class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Bonga" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-xlovecam" value="Xlovecam"
+                                                class="platform-checkbox">
+                                            <label for="p-xlovecam" style="cursor: pointer;">Xlovecam</label>
+                                        </div>
+                                        <input type="text" id="u-xlovecam" class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Xlovecam" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-streamate" value="Streamate"
+                                                class="platform-checkbox">
+                                            <label for="p-streamate" style="cursor: pointer;">Streamate</label>
+                                        </div>
+                                        <input type="text" id="u-streamate"
+                                            class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Streamate" style="display:none;">
+                                    </div>
+
+                                    <div class="platform-group glass"
+                                        style="padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <input type="checkbox" id="p-livejasmin" value="Livejasmin"
+                                                class="platform-checkbox">
+                                            <label for="p-livejasmin" style="cursor: pointer;">Livejasmin</label>
+                                        </div>
+                                        <input type="text" id="u-livejasmin"
+                                            class="glass glass-input platform-user-input"
+                                            placeholder="Usuario Livejasmin" style="display:none;">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%;">Registrar Modelo</button>
+                        </form>
+                    </div>
+
+                    <!-- Models List -->
+                    <div class="card glass" style="max-height: 500px; overflow-y: auto;">
+                        <h2>Lista de Modelos</h2>
+                        <div class="table-container">
+                            <table id="models-list-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Turno</th>
+                                        <th>Paginas</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- JS Populated --></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: GANANCIAS -->
+            <section id="section-ganancias" class="section">
+                <!-- Master View -->
+                <div id="earnings-master-view">
+                    <header class="header">
+                        <h1>Ganancias por Turno</h1>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="earnings-shift-filter" class="glass glass-input" style="width: 150px;">
+                                <option value="all">Todos</option>
+                                <option value="Mañana">Mañana</option>
+                                <option value="Tarde">Tarde</option>
+                                <option value="Noche">Noche</option>
+                            </select>
+                            <select id="earnings-quincena-selector" class="glass glass-input" style="width: 200px;">
+                                <!-- Populated with Quincenas -->
+                            </select>
+                        </div>
+                    </header>
+
+                    <div class="card glass" style="margin-bottom: 20px; text-align: center;">
+                        <h3>Total Ganancias (Quincena Actual)</h3>
+                        <div class="big-value" id="earnings-total-display">$0</div>
+                    </div>
+
+                    <div class="card glass">
+                        <div class="table-container">
+                            <table id="earnings-table">
+                                <thead>
+                                    <tr>
+                                        <th>Modelo</th>
+                                        <th>Turno</th>
+                                        <th>Total Quincena</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- JS Populated --></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail View (Initially Hidden) -->
+                <div id="earnings-detail-view" style="display: none;">
+                    <div class="back-btn" id="btn-back-earnings"><i class="fas fa-arrow-left"></i> Volver al listado
+                    </div>
+
+                    <div class="header">
+                        <h1 id="detail-model-name">Modelo Name</h1>
+                        <div class="glass" style="padding: 10px 20px;">
+                            Total: <strong id="detail-total-amount" style="font-size: 1.2rem;">$0</strong>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Current Quincena Stats -->
+                        <div class="card glass">
+                            <h3>Desglose por Página (Quincena Actual)</h3>
+                            <div class="table-container">
+                                <table id="detail-platforms-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Página</th>
+                                            <th>Ganancia</th>
+                                            <th>Comparativa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody><!-- JS Populated --></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Comparison -->
+                        <div class="card glass">
+                            <h3>Comparativa Quincena Anterior</h3>
+                            <div style="margin-top: 20px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                    <span style="opacity: 0.7;">Quincena Anterior:</span>
+                                    <strong id="detail-prev-total">$0</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                    <span style="opacity: 0.7;">Quincena Actual:</span>
+                                    <strong id="detail-curr-total">$0</strong>
+                                </div>
+                                <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 15px 0;">
+                                <div id="detail-comparison-result" class="comparison-box"
+                                    style="font-size: 1.2rem; font-weight: 700;">
+                                    <!-- +$500 vs previous or -$200 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: QUINCENAS -->
+            <section id="section-quincenas" class="section">
+                <header class="header">
+                    <h1>Historial de Quincenas</h1>
+                </header>
+
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h2>Crear Nueva Quincena</h2>
+                        <form id="create-quincena-form" style="margin-top: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">Nombre Identificador</label>
+                                <input type="text" id="q-name" class="glass glass-input"
+                                    placeholder="Ej: 2da Octubre 2023" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fecha Inicio</label>
+                                <input type="date" id="q-start" class="glass glass-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fecha Fin</label>
+                                <input type="date" id="q-end" class="glass glass-input" required>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%;">Crear Periodo</button>
+                        </form>
+                    </div>
+
+                    <div class="card glass">
+                        <h2>Periodos Registrados</h2>
+                        <div class="table-container">
+                            <table id="quincenas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Fechas</th>
+                                        <th>Total Sede</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION NEW: ASISTENCIA -->
+            <section id="section-asistencia" class="section">
+                <header class="header">
+                    <h1>Asistencia y Tráfico</h1>
+                </header>
+
+                <div class="grid-2">
+                    <!-- CONTROLES -->
+                    <div class="card glass">
+                        <h2>Seleccionar Turno</h2>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button onclick="renderAsistencia('Mañana')" class="btn-primary glass-btn">🌅
+                                Mañana</button>
+                            <button onclick="renderAsistencia('Tarde')" class="btn-primary glass-btn">🌞 Tarde</button>
+                            <button onclick="renderAsistencia('Noche')" class="btn-primary glass-btn">🌙 Noche</button>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h3 id="asistencia-turno-title">Turno: -</h3>
+                            <p style="opacity: 0.7;">Marca las modelos que asistieron hoy.</p>
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <button id="btn-generate-traffic" class="btn-primary"
+                                    style="background-color: var(--accent);">
+                                    <i class="fas fa-list-alt"></i> Generar Lista de Tráfico
+                                </button>
+                                <button id="btn-clear-asistencia" class="glass" style="color: var(--danger);">
+                                    <i class="fas fa-trash"></i> Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LISTA modelos check -->
+                    <div class="card glass" style="max-height: 500px; overflow-y: auto;">
+                        <h2>Asistencia <span id="asistencia-count" style="font-size: 0.8em; opacity: 0.7;">(0)</span>
+                        </h2>
+                        <div id="asistencia-list" style="margin-top: 15px;">
+                            <!-- Checkboxes injected here -->
+                            <div style="opacity: 0.6; text-align: center; padding: 20px;">Selecciona un turno para
+                                comenzar</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OUTPUT TRAFICO -->
+                <div class="card glass" style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2>Reporte de Tráfico</h2>
+                        <button onclick="copyTrafficReport()" class="glass" style="cursor: pointer;"><i
+                                class="fas fa-copy"></i> Copiar</button>
+                    </div>
+                    <textarea id="traffic-report-output" class="glass glass-input"
+                        style="width: 100%; height: 250px; margin-top: 15px; font-family: monospace;"
+                        readonly></textarea>
+                </div>
+            </section>
+
+            <!-- SECTION 6: USUARIOS (Admin Only) -->
+            <section id="section-usuarios" class="section">
+                <header class="header">
+                    <h1>Gestión de Usuarios</h1>
+                </header>
+
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h2>Agregar / Editar Usuario</h2>
+                        <form id="add-user-form" style="margin-top: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">Username (ID Acceso)</label>
+                                <input type="text" id="user-id" class="glass glass-input" required
+                                    placeholder="ej: user4">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Contraseña</label>
+                                <input type="text" id="user-pass" class="glass glass-input" required placeholder="123">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nombre Visible</label>
+                                <input type="text" id="user-name" class="glass glass-input" required
+                                    placeholder="Sede Nueva">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Rol</label>
+                                <select id="user-role" class="glass glass-input">
+                                    <option value="manager">Manager (Sede)</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sede Asignada</label>
+                                <input type="number" id="user-sede" class="glass glass-input" placeholder="1, 2, 3..."
+                                    required>
+                                <small style="color:var(--text-secondary)">Usa 'all' para Admin o un número para
+                                    Manager</small>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%;">Guardar Usuario</button>
+                        </form>
+                    </div>
+
+                    <div class="card glass">
+                        <h2>Usuarios Activos</h2>
+                        <div class="table-container">
+                            <table id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Rol</th>
+                                        <th>Sede</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: CONFIGURACIÓN -->
+            <section id="section-config" class="section">
+                <header class="header">
+                    <h1>Configuración y Respaldo</h1>
+                </header>
+
+                <div class="grid-2">
+                    <!-- Backup -->
+                    <div class="card glass">
+                        <h2><i class="fas fa-download"></i> Exportar Datos</h2>
+                        <p style="margin: 10px 0; color: var(--text-secondary); font-size: 0.9rem;">
+                            Descarga una copia de seguridad de toda la información (Modelos, Ganancias, Historial) en
+                            formato
+                            JSON.
+                        </p>
+                        <button id="btn-export" class="btn-primary" style="width: 100%; margin-top: 10px;">
+                            Descargar Copia de Seguridad
+                        </button>
+                    </div>
+
+                    <!-- Restore -->
+                    <div class="card glass">
+                        <h2><i class="fas fa-upload"></i> Restaurar Datos</h2>
+                        <p style="margin: 10px 0; color: var(--text-secondary); font-size: 0.9rem;">
+                            Carga un archivo de respaldo (.json) para recuperar la información.
+                            <span style="color: var(--danger);">¡Esto sobrescribirá los datos actuales!</span>
+                        </p>
+                        <input type="file" id="file-import" accept=".json" style="display: none;">
+                        <button id="btn-import-trigger" class="btn-primary"
+                            style="width: 100%; margin-top: 10px; background: #333399;">
+                            Seleccionar Archivo de Respaldo
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

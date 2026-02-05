@@ -1,0 +1,498 @@
+:root {
+    --glass-bg: #1e1e32;
+    /* Solid color instead of transparent */
+    --glass-border: #444;
+    --glass-highlight: #2a2a40;
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --accent: #ff00cc;
+    --accent-gradient: #ff00cc;
+    /* Simplified gradient to solid color */
+    --success: #00ff88;
+    --danger: #ff3333;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    transition: none !important;
+    /* GLOBAL ANIMATION KILLER */
+    animation: none !important;
+}
+
+/* Allow animations for Login components */
+#login-overlay,
+#login-overlay *,
+.login-content,
+.login-content * {
+    transition: all 0.3s ease !important;
+    animation: unset;
+    /* Unset the 'none' */
+}
+
+body {
+    /* Optimized Background: Simple solid color */
+    background: #121212;
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Removal -> Flat Design */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: none;
+    /* KEY PERFORMANCE FIX */
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+    border-radius: 8px;
+    /* Reduced radius */
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 20px;
+    width: 95%;
+    max-width: 1400px;
+    height: 90vh;
+    padding: 20px;
+}
+
+/* Sidebar */
+.sidebar {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 3rem;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.nav-links {
+    list-style: none;
+    flex-grow: 1;
+}
+
+.nav-links li {
+    margin-bottom: 1rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    background: var(--glass-highlight);
+    color: var(--text-primary);
+    /* No transform */
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border-radius: 50%;
+}
+
+/* Main Content Area */
+.main-content {
+    overflow-y: auto;
+    padding-right: 10px;
+    position: relative;
+    scroll-behavior: auto;
+    /* Remove smooth scroll */
+}
+
+/* Sections */
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+/* Header Generic */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0 2rem 0;
+}
+
+.header h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+/* Forms & Inputs */
+input,
+select,
+button {
+    border: none;
+    outline: none;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.glass-input {
+    width: 100%;
+    padding: 12px;
+    background: #000;
+    color: var(--text-primary);
+    border-radius: 4px;
+    border: 1px solid #333;
+}
+
+.glass-input::placeholder {
+    color: #555;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
+
+/* Cards & Grid */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+
+.card h3 {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.big-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* Tags */
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.tag-checkbox {
+    display: none;
+}
+
+.tag-label {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #333;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.tag-checkbox:checked+.tag-label {
+    background: var(--accent);
+    border-color: #fff;
+}
+
+.platform-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #333;
+    font-size: 0.7rem;
+    margin-right: 4px;
+    margin-bottom: 4px;
+}
+
+/* Tables */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+th {
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+tr:hover td {
+    background: #2a2a40;
+}
+
+/* Model Detail View */
+.model-detail-view {
+    display: block;
+}
+
+.back-btn {
+    cursor: pointer;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.back-btn:hover {
+    color: var(--text-primary);
+}
+
+.comparison-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.trend-up {
+    color: var(--success);
+}
+
+.trend-down {
+    color: var(--danger);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    background: #111;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 0;
+}
+
+/* ============================
+   Login Overlay Styles
+   ============================ */
+#login-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10000;
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#login-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    opacity: 0.5;
+}
+
+/* Fallback background if video fails */
+.no-video-bg {
+    background: #1a1a2e;
+}
+
+.login-content {
+    position: relative;
+    z-index: 1;
+    background: #1e1e32;
+    padding: 3rem;
+    border-radius: 8px;
+    border: 1px solid #444;
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+    animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+.login-logo {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+    font-weight: 800;
+}
+
+.login-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+}
+
+.login-input-group {
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.login-input-group input {
+    width: 100%;
+    padding: 15px 20px;
+    background: #000;
+    border: 1px solid #333;
+    color: white;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.login-input-group input:focus {
+    border-color: var(--accent);
+}
+
+.btn-login {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-login:hover {
+    opacity: 0.9;
+}
+
+.login-error {
+    color: #ff4d4d;
+    margin-top: 15px;
+    font-size: 0.9rem;
+    min-height: 20px;
+    display: none;
+    padding: 10px;
+    background: rgba(255, 51, 51, 0.1);
+    border-radius: 4px;
+    border: 1px solid rgba(255, 51, 51, 0.2);
+}
+
+/* Restore Login Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+        transform: translateX(-5px);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+        transform: translateX(5px);
+    }
+}
+
+#login-overlay {
+    transition: opacity 0.6s ease, transform 0.6s ease !important;
+}
+
+.login-content.shake {
+    animation: shake 0.4s ease !important;
+}
